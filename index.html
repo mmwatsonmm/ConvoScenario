@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courageous Conversations Scenario Simulator</title>
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-teal: #14b8a6;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-green: #22c55e;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .scenario-container {
+    width: 100%;
+    max-width: 680px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: 20px;
+    background: rgba(20, 184, 166, 0.15);
+    color: var(--accent-teal);
+    margin-bottom: 12px;
+  }
+
+  .scenario-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+
+  .dialogue-box {
+    background: rgba(15, 23, 42, 0.6);
+    border-left: 4px solid var(--accent-amber);
+    padding: 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 20px;
+  }
+
+  .speaker-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-amber);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .dialogue-text {
+    font-size: 14px;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--text-primary);
+  }
+
+  .instruction {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .option-btn {
+    background: #273549;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option-btn:hover {
+    background: #334155;
+    border-color: var(--accent-teal);
+    transform: translateY(-1px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.15);
+  }
+
+  /* Metrics Panel */
+  .metrics-panel {
+    display: flex;
+    gap: 16px;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .metric-item {
+    flex: 1;
+  }
+
+  .metric-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+  }
+
+  .progress-bg {
+    height: 8px;
+    background: #334155;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 50%;
+    background: var(--accent-blue);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
+  }
+
+  /* Feedback Overlay */
+  .feedback-box {
+    display: none;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback-box.escalation {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid var(--accent-red);
+    color: #fca5a5;
+  }
+
+  .feedback-box.alignment {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid var(--accent-green);
+    color: #86efac;
+  }
+
+  .feedback-box.avoidance {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid var(--accent-amber);
+    color: #fde047;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+    margin-top: 10px;
+  }
+
+  .reset-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="scenario-container">
+  <div class="badge">Interactive Simulation</div>
+  <h2 class="scenario-title">Scenario: Defensiveness & Deflection</h2>
+
+  <div class="dialogue-box">
+    <div class="speaker-label">Alex (Direct Report):</div>
+    <div class="dialogue-text">"I don't know why we're having a meeting about this. Everyone missed deadlines on the last launch, but I'm the only one getting singled out!"</div>
+  </div>
+
+  <!-- Real-time Metrics Tracker -->
+  <div class="metrics-panel">
+    <div class="metric-item">
+      <div class="metric-header">
+        <span>Psychological Safety</span>
+        <span id="safety-val">50%</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="safety-bar" style="width: 50%;"></div>
+      </div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-header">
+        <span>Outcome Alignment</span>
+        <span id="alignment-val">50%</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="alignment-bar" style="width: 50%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="instruction">Choose your response:</div>
+
+  <div class="options-grid" id="options-container">
+    <button class="option-btn" onclick="selectOption('A')">
+      <strong>A) Reactionary:</strong> "We aren't talking about everyone else right now. We are talking about your deliverables, and you need to take accountability."
+    </button>
+    <button class="option-btn" onclick="selectOption('B')">
+      <strong>B) De-escalation (Facts-First):</strong> "I understand it feels frustrating if it seems like expectations aren't consistent across the team. My goal isn't to single you out—I want to look at this specific project so we can clear any roadblocks together."
+    </button>
+    <button class="option-btn" onclick="selectOption('C')">
+      <strong>C) Passive Avoidance:</strong> "Fair point. Let's just drop it for today and pick this up next week when things cool down."
+    </button>
+  </div>
+
+  <div class="feedback-box" id="feedback"></div>
+
+  <button class="reset-btn" id="reset-btn" onclick="resetScenario()">Try Another Approach</button>
+</div>
+
+<script>
+  function selectOption(option) {
+    const feedback = document.getElementById('feedback');
+    const safetyBar = document.getElementById('safety-bar');
+    const alignmentBar = document.getElementById('alignment-bar');
+    const safetyVal = document.getElementById('safety-val');
+    const alignmentVal = document.getElementById('alignment-val');
+    const resetBtn = document.getElementById('reset-btn');
+    const btns = document.querySelectorAll('.option-btn');
+
+    btns.forEach(b => b.classList.remove('selected'));
+
+    if (option === 'A') {
+      // Escalation
+      btns[0].classList.add('selected');
+      updateMetric(safetyBar, safetyVal, 20, '#ef4444');
+      updateMetric(alignmentBar, alignmentVal, 30, '#ef4444');
+      
+      feedback.className = "feedback-box escalation";
+      feedback.innerHTML = "<strong>Result: Escalation & Lockdown</strong><br>Alex feels defensive and targeted. Pushing for immediate compliance destroys psychological safety (-30%) and causes them to shut down or fight back rather than solve the problem.";
+      feedback.style.display = "block";
+    } 
+    else if (option === 'B') {
+      // De-escalation
+      btns[1].classList.add('selected');
+      updateMetric(safetyBar, safetyVal, 80, '#22c55e');
+      updateMetric(alignmentBar, alignmentVal, 85, '#22c55e');
+
+      feedback.className = "feedback-box alignment";
+      feedback.innerHTML = "<strong>Result: Alignment Built</strong><br>By validating their feelings without abandoning the topic, you lowered the emotional stakes (+30% Safety). Alex now feels safe to engage in collaborative problem-solving (+35% Alignment).";
+      feedback.style.display = "block";
+    } 
+    else if (option === 'C') {
+      // Avoidance
+      btns[2].classList.add('selected');
+      updateMetric(safetyBar, safetyVal, 60, '#f59e0b');
+      updateMetric(alignmentBar, alignmentVal, 20, '#f59e0b');
+
+      feedback.className = "feedback-box avoidance";
+      feedback.innerHTML = "<strong>Result: Issue Avoided</strong><br>Tension drops temporarily, but the core issue remains unaddressed. Postponing without setting a firm commitment erodes outcome alignment (-30%) and signals that performance standards are optional.";
+      feedback.style.display = "block";
+    }
+
+    resetBtn.style.display = "inline-block";
+  }
+
+  function updateMetric(barEl, textEl, targetVal, color) {
+    barEl.style.width = targetVal + '%';
+    barEl.style.backgroundColor = color;
+    textEl.textContent = targetVal + '%';
+  }
+
+  function resetScenario() {
+    const safetyBar = document.getElementById('safety-bar');
+    const alignmentBar = document.getElementById('alignment-bar');
+    const safetyVal = document.getElementById('safety-val');
+    const alignmentVal = document.getElementById('alignment-val');
+    const feedback = document.getElementById('feedback');
+    const resetBtn = document.getElementById('reset-btn');
+    const btns = document.querySelectorAll('.option-btn');
+
+    btns.forEach(b => b.classList.remove('selected'));
+    
+    updateMetric(safetyBar, safetyVal, 50, '#3b82f6');
+    updateMetric(alignmentBar, alignmentVal, 50, '#3b82f6');
+
+    feedback.style.display = "none";
+    resetBtn.style.display = "none";
+  }
+</script>
+
+</body>
+</html>
