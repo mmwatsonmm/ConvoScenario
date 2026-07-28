@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Courageous Conversations Scenario Simulator</title>
+<title>Leader's Branching Dialogue Simulator (Multi-Level)</title>
 <style>
   :root {
     --bg-color: #0f172a;
@@ -22,24 +22,67 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg-color);
     color: var(--text-primary);
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+    padding: 10px; /* Reduced for mobile embed */
   }
 
-  .scenario-container {
+  .simulator-wrapper {
     width: 100%;
-    max-width: 680px;
+    max-width: 720px;
+    margin: 0 auto;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: var(--radius);
-    padding: 24px;
+    padding: 16px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Scenario Tabs Navigation */
+  .scenario-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 6px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tab-btn.active {
+    color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+
+  /* Scenario Content Panels */
+  .scenario-panel {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .scenario-panel.active {
+    display: block;
+  }
+
+  .panel-header {
+    margin-bottom: 16px;
   }
 
   .badge {
@@ -52,14 +95,20 @@
     border-radius: 20px;
     background: rgba(20, 184, 166, 0.15);
     color: var(--accent-teal);
-    margin-bottom: 12px;
+    margin-bottom: 6px;
   }
 
-  .scenario-title {
-    font-size: 18px;
+  .panel-title {
+    font-size: 17px;
     font-weight: 700;
-    margin-bottom: 16px;
+    margin-bottom: 4px;
     color: var(--text-primary);
+  }
+
+  .panel-context {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
   }
 
   .dialogue-box {
@@ -79,7 +128,7 @@
   }
 
   .dialogue-text {
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.5;
     font-style: italic;
     color: var(--text-primary);
@@ -115,49 +164,11 @@
   .option-btn:hover {
     background: #334155;
     border-color: var(--accent-teal);
-    transform: translateY(-1px);
   }
 
   .option-btn.selected {
     border-color: var(--accent-blue);
     background: rgba(59, 130, 246, 0.15);
-  }
-
-  /* Metrics Panel */
-  .metrics-panel {
-    display: flex;
-    gap: 16px;
-    background: rgba(15, 23, 42, 0.8);
-    padding: 16px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-
-  .metric-item {
-    flex: 1;
-  }
-
-  .metric-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: var(--text-secondary);
-  }
-
-  .progress-bg {
-    height: 8px;
-    background: #334155;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 50%;
-    background: var(--accent-blue);
-    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
   }
 
   /* Feedback Overlay */
@@ -183,10 +194,10 @@
     color: #86efac;
   }
 
-  .feedback-box.avoidance {
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid var(--accent-amber);
-    color: #fde047;
+  .feedback-box.neutral {
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
   }
 
   .reset-btn {
@@ -197,7 +208,6 @@
     border-radius: 6px;
     font-size: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
     display: none;
     margin-top: 10px;
   }
@@ -208,129 +218,191 @@
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 </style>
 </head>
 <body>
 
-<div class="scenario-container">
-  <div class="badge">Interactive Simulation</div>
-  <h2 class="scenario-title">Scenario: Defensiveness & Deflection</h2>
-
-  <div class="dialogue-box">
-    <div class="speaker-label">Alex (Direct Report):</div>
-    <div class="dialogue-text">"I don't know why we're having a meeting about this. Everyone missed deadlines on the last launch, but I'm the only one getting singled out!"</div>
+<div class="simulator-wrapper">
+  
+  <!-- Tabs Navigation -->
+  <div class="scenario-tabs">
+    <button class="tab-btn active" onclick="switchScenario(1)">1. The Defensiveness</button>
+    <button class="tab-btn" onclick="switchScenario(2)">2. The VP Push</button>
+    <button class="tab-btn" onclick="switchScenario(3)">3. The Peer Clash</button>
   </div>
 
-  <!-- Real-time Metrics Tracker -->
-  <div class="metrics-panel">
-    <div class="metric-item">
-      <div class="metric-header">
-        <span>Psychological Safety</span>
-        <span id="safety-val">50%</span>
-      </div>
-      <div class="progress-bg">
-        <div class="progress-fill" id="safety-bar" style="width: 50%;"></div>
-      </div>
+  <!-- Scenario 1: Direct Report Defensiveness (ORIGINAL) -->
+  <div class="scenario-panel active" id="scenario-1">
+    <div class="panel-header">
+      <div class="badge">Interactive Simulation</div>
+      <h3 class="panel-title">Friction: Defensiveness & Deflection</h3>
+      <p class="panel-context">Scenario: Discussion between Manager and Direct Report (Alex)</p>
     </div>
-    <div class="metric-item">
-      <div class="metric-header">
-        <span>Outcome Alignment</span>
-        <span id="alignment-val">50%</span>
-      </div>
-      <div class="progress-bg">
-        <div class="progress-fill" id="alignment-bar" style="width: 50%;"></div>
-      </div>
+
+    <div class="dialogue-box">
+      <div class="speaker-label">Alex (Direct Report):</div>
+      <div class="dialogue-text">"I don't know why we're having a meeting about this. Everyone missed deadlines on the last launch, but I'm the only one getting singled out!"</div>
     </div>
+
+    <div class="instruction">Choose your de-escalation path:</div>
+
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectOption(1, 'A')">
+        <strong>A) Reactionary:</strong> "We aren't talking about everyone else right now. We are talking about your deliverables, and you need to take accountability."
+      </button>
+      <button class="option-btn" onclick="selectOption(1, 'B')">
+        <strong>B) Facts-First:</strong> "I understand it feels frustrating if it seems like expectations aren't consistent. My goal isn't to single you out—I want to look at this specific project so we can clear roadblocks together."
+      </button>
+      <button class="option-btn" onclick="selectOption(1, 'C')">
+        <strong>C) Passive Avoidance:</strong> "Fair point. Let's just drop it for today and pick this up next week when things cool down."
+      </button>
+    </div>
+    <div class="feedback-box" id="feedback-1"></div>
+    <button class="reset-btn" id="reset-1" onclick="resetSimulator(1)">Reset Scenario</button>
   </div>
 
-  <div class="instruction">Choose your response:</div>
 
-  <div class="options-grid" id="options-container">
-    <button class="option-btn" onclick="selectOption('A')">
-      <strong>A) Reactionary:</strong> "We aren't talking about everyone else right now. We are talking about your deliverables, and you need to take accountability."
-    </button>
-    <button class="option-btn" onclick="selectOption('B')">
-      <strong>B) De-escalation (Facts-First):</strong> "I understand it feels frustrating if it seems like expectations aren't consistent across the team. My goal isn't to single you out—I want to look at this specific project so we can clear any roadblocks together."
-    </button>
-    <button class="option-btn" onclick="selectOption('C')">
-      <strong>C) Passive Avoidance:</strong> "Fair point. Let's just drop it for today and pick this up next week when things cool down."
-    </button>
+  <!-- Scenario 2: Managing Up (Director to VP) -->
+  <div class="scenario-panel" id="scenario-2">
+    <div class="panel-header">
+      <div class="badge">Advanced Simulation</div>
+      <h3 class="panel-title">Managing Up: The Executive Scope Creep</h3>
+      <p class="panel-context">Scenario: Discussion between Director and VP (Executive Leadership)</p>
+    </div>
+
+    <div class="dialogue-box">
+      <div class="speaker-label">VP:</div>
+      <div class="dialogue-text">"I know your team is stretched thin, but we need to pivot and pull 'Project Echo' forward. The Board wants a prototype next week. Make it happen."</div>
+    </div>
+
+    <div class="instruction">How do you provide courageously direct feedback to leadership?</div>
+
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectOption(2, 'A')">
+        <strong>A) Reactionary & Emotional:</strong> "Next week? That's impossible. We are already behind on the executive AI module. This pivot is going to cause total team burnout."
+      </button>
+      <button class="option-btn" onclick="selectOption(2, 'B')">
+        <strong>B) Passive & Accommodating:</strong> "Ok, I'll see what we can do. We will try to shuffle things around and get them a version by Friday."
+      </button>
+      <button class="option-btn" onclick="selectOption(2, 'C')">
+        <strong>C) Strategic & Courageous:</strong> "I hear the priority. Pulling Echo forward means we will miss the board deadline for the AI module. I recommend sticking to the module, but if we pivot, which deliverable do you want delayed?"
+      </button>
+    </div>
+    <div class="feedback-box" id="feedback-2"></div>
+    <button class="reset-btn" id="reset-2" onclick="resetSimulator(2)">Reset Scenario</button>
   </div>
 
-  <div class="feedback-box" id="feedback"></div>
 
-  <button class="reset-btn" id="reset-btn" onclick="resetScenario()">Try Another Approach</button>
+  <!-- Scenario 3: Cross-Org Priorities (Peer-to-Peer) -->
+  <div class="scenario-panel" id="scenario-3">
+    <div class="panel-header">
+      <div class="badge">Cross-Functional Simulation</div>
+      <h3 class="panel-title">Peer Clash: Resource & Priority Friction</h3>
+      <p class="panel-context">Scenario: Peer Managers in Different Orgs (LxD vs. Engineering)</p>
+    </div>
+
+    <div class="dialogue-box">
+      <div class="speaker-label">Engineering Manager (Peer):</div>
+      <div class="dialogue-text">"I'm not assigning any devs to your 'Virtual Advisor' pilot. My org’s main directive is the Quantum Q3 release, and your LxD experiments aren't a priority."</div>
+    </div>
+
+    <div class="instruction">Navigate the peer roadblock by building strategic alignment:</div>
+
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectOption(3, 'A')">
+        <strong>A) Strategic & Facts-First:</strong> "I know your Q3 target is critical. Let me share how the virtual advisor pilot actually reduces dev support tickets, freeing your team up for core engineering work. It might solve a problem for you."
+      </button>
+      <button class="option-btn" onclick="selectOption(3, 'B')">
+        <strong>B) Confrontational & Defensive:</strong> "Our virtual advisor pilot is an enterprise flagship training program backed by leadership. If you block this, I will be escalating it to my Director."
+      </button>
+      <button class="option-btn" onclick="selectOption(3, 'C')">
+        <strong>C) Submissive & Yielding:</strong> "Okay, I understand. I'll tell my director we can't do the pilot because engineering doesn't have the bandwidth."
+      </button>
+    </div>
+    <div class="feedback-box" id="feedback-3"></div>
+    <button class="reset-btn" id="reset-3" onclick="resetSimulator(3)">Reset Scenario</button>
+  </div>
+
 </div>
 
 <script>
-  function selectOption(option) {
-    const feedback = document.getElementById('feedback');
-    const safetyBar = document.getElementById('safety-bar');
-    const alignmentBar = document.getElementById('alignment-bar');
-    const safetyVal = document.getElementById('safety-val');
-    const alignmentVal = document.getElementById('alignment-val');
-    const resetBtn = document.getElementById('reset-btn');
-    const btns = document.querySelectorAll('.option-btn');
+  function switchScenario(scenarioNum) {
+    // 1. Manage Tabs
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn')[scenarioNum - 1].classList.add('active');
+
+    // 2. Manage Panels
+    const panels = document.querySelectorAll('.scenario-panel');
+    panels.forEach(p => p.classList.remove('active'));
+    document.getElementById(`scenario-${scenarioNum}`).classList.add('active');
+
+    // 3. Reset all simulators silently (optional)
+    // resetSimulator(1, true); resetSimulator(2, true); resetSimulator(3, true);
+  }
+
+  function selectOption(scenarioNum, choice) {
+    const feedback = document.getElementById(`feedback-${scenarioNum}`);
+    const resetBtn = document.getElementById(`reset-${scenarioNum}`);
+    const btns = document.querySelectorAll(`#scenario-${scenarioNum} .option-btn`);
 
     btns.forEach(b => b.classList.remove('selected'));
 
-    if (option === 'A') {
-      // Escalation
-      btns[0].classList.add('selected');
-      updateMetric(safetyBar, safetyVal, 20, '#ef4444');
-      updateMetric(alignmentBar, alignmentVal, 30, '#ef4444');
-      
-      feedback.className = "feedback-box escalation";
-      feedback.innerHTML = "<strong>Result: Escalation & Lockdown</strong><br>Alex feels defensive and targeted. Pushing for immediate compliance destroys psychological safety (-30%) and causes them to shut down or fight back rather than solve the problem.";
-      feedback.style.display = "block";
+    if (scenarioNum === 1) { // Scenario 1: Direct Report Friction
+      btns[choice === 'A' ? 0 : choice === 'B' ? 1 : 2].classList.add('selected');
+      if (choice === 'A') {
+        feedback.className = "feedback-box escalation";
+        feedback.innerHTML = "<strong>Result: Escalation & Lockdown</strong><br>Pushing for immediate compliance shuts down psychological safety. Alex will likely become more combative or disengage, stalling true problem-solving.";
+      } else if (choice === 'B') {
+        feedback.className = "feedback-box alignment";
+        feedback.innerHTML = "<strong>Result: Alignment Built</strong><br>By validating their feelings facts-first without losing focus on the goal, you lower emotional stakes and make space for collaborative understanding.";
+      } else if (choice === 'C') {
+        feedback.className = "feedback-box neutral";
+        feedback.innerHTML = "<strong>Result: Issue Postponed (No Change)</strong><br>Postponing without setting firm expectations erodes standards and signals performance gaps are manageable if you complain.";
+      }
     } 
-    else if (option === 'B') {
-      // De-escalation
-      btns[1].classList.add('selected');
-      updateMetric(safetyBar, safetyVal, 80, '#22c55e');
-      updateMetric(alignmentBar, alignmentVal, 85, '#22c55e');
-
-      feedback.className = "feedback-box alignment";
-      feedback.innerHTML = "<strong>Result: Alignment Built</strong><br>By validating their feelings without abandoning the topic, you lowered the emotional stakes (+30% Safety). Alex now feels safe to engage in collaborative problem-solving (+35% Alignment).";
-      feedback.style.display = "block";
-    } 
-    else if (option === 'C') {
-      // Avoidance
-      btns[2].classList.add('selected');
-      updateMetric(safetyBar, safetyVal, 60, '#f59e0b');
-      updateMetric(alignmentBar, alignmentVal, 20, '#f59e0b');
-
-      feedback.className = "feedback-box avoidance";
-      feedback.innerHTML = "<strong>Result: Issue Avoided</strong><br>Tension drops temporarily, but the core issue remains unaddressed. Postponing without setting a firm commitment erodes outcome alignment (-30%) and signals that performance standards are optional.";
-      feedback.style.display = "block";
+    
+    else if (scenarioNum === 2) { // Scenario 2: Managing Up Friction
+      btns[choice === 'A' ? 0 : choice === 'B' ? 1 : 2].classList.add('selected');
+      if (choice === 'A') {
+        feedback.className = "feedback-box escalation";
+        feedback.innerHTML = "<strong>Result: Risk Increased & Influence Lost</strong><br>Leaders perceive this as emotional resistance, not logical feedback. You have identified a problem but lost influence over the solution.";
+      } else if (choice === 'B') {
+        feedback.className = "feedback-box neutral";
+        feedback.innerHTML = "<strong>Result: Scope Admitted & Safety Decreased</strong><br>By blindly committing, you preserve comfort today but risk catastrophic failure and team burnout when the module is inevitably missed.";
+      } else if (choice === 'C') {
+        feedback.className = "feedback-box alignment";
+        feedback.innerHTML = "<strong>Result: Trust Built & Alignment Achieved</strong><br>Courageous directness anchors the conversation in observable data (missed deadlines). It demonstrates strategic thinking and forces leadership to make an aligned prioritization decision.";
+      }
     }
 
+    else if (scenarioNum === 3) { // Scenario 3: Peer Friction
+      btns[choice === 'A' ? 0 : choice === 'B' ? 1 : 2].classList.add('selected');
+      if (choice === 'A') {
+        feedback.className = "feedback-box alignment";
+        feedback.innerHTML = "<strong>Result: Relationship Maintained & Path to Alignment Built</strong><br>By framing your pilot as a solution to *their* problem (support tickets), you transform this from a resource fight to a strategic negotiation.";
+      } else if (choice === 'B') {
+        feedback.className = "feedback-box escalation";
+        feedback.innerHTML = "<strong>Result: Roadblock Hardened & Trust Destroyed</strong><br>Threatening immediate escalation destroys peer psychological safety. They are now incentivized to dig in, ensure your pilot fails, and fight the escalation at the Director level.";
+      } else if (choice === 'C') {
+        feedback.className = "feedback-box neutral";
+        feedback.innerHTML = "<strong>Result: Roadblock Achieved (Goal Missed)</strong><br>You prioritized relationship comfort over outcome accountability. Your organization loses its flagship pilot, and future collaboration with this team remains optional.";
+      }
+    }
+
+    feedback.style.display = "block";
     resetBtn.style.display = "inline-block";
   }
 
-  function updateMetric(barEl, textEl, targetVal, color) {
-    barEl.style.width = targetVal + '%';
-    barEl.style.backgroundColor = color;
-    textEl.textContent = targetVal + '%';
-  }
-
-  function resetScenario() {
-    const safetyBar = document.getElementById('safety-bar');
-    const alignmentBar = document.getElementById('alignment-bar');
-    const safetyVal = document.getElementById('safety-val');
-    const alignmentVal = document.getElementById('alignment-val');
-    const feedback = document.getElementById('feedback');
-    const resetBtn = document.getElementById('reset-btn');
-    const btns = document.querySelectorAll('.option-btn');
+  function resetSimulator(scenarioNum) {
+    const feedback = document.getElementById(`feedback-${scenarioNum}`);
+    const resetBtn = document.getElementById(`reset-${scenarioNum}`);
+    const btns = document.querySelectorAll(`#scenario-${scenarioNum} .option-btn`);
 
     btns.forEach(b => b.classList.remove('selected'));
-    
-    updateMetric(safetyBar, safetyVal, 50, '#3b82f6');
-    updateMetric(alignmentBar, alignmentVal, 50, '#3b82f6');
-
     feedback.style.display = "none";
     resetBtn.style.display = "none";
   }
